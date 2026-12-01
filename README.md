@@ -1,21 +1,22 @@
 # YTKACE Signer
 
-An iPhone-first installable web app for keeping track of IPA files and preparing a safe signing workflow.
+An iPhone-first PWA for keeping IPA files, with a separate macOS signing workflow.
 
-## Deploy to Netlify
+## Deploy the website
 1. Connect this GitHub repository to Netlify.
 2. Set the publish directory to `.`.
 3. Deploy. No build command is needed.
 
-## Current features
-- Installable progressive web app (PWA).
-- Offline app shell.
-- Import an IPA and keep it in this browser's local storage (IndexedDB).
-- Remove the locally stored IPA.
+## Signing engine
+The `Sign IPA` GitHub Actions workflow runs on a macOS runner. It downloads an IPA from a direct HTTPS link, imports your signing certificate into a temporary keychain, applies your provisioning profile, signs the app bundle, checks the signature, and uploads the signed IPA as a short-lived artifact.
 
-## Important signing limits
-This first version does **not** sign or install IPA files. A website cannot create a valid Apple signature by itself. Signing needs a valid certificate, private key, and provisioning profile. A free Apple ID's provisioning limits still apply, and iOS does not allow a website to run a reliable always-on background refresh task.
+Before using it, follow [SIGNING-SETUP.md](SIGNING-SETUP.md) to add the three required GitHub Actions secrets. Then open the repository's Actions tab, choose **Sign IPA**, and run it with a direct HTTPS IPA link.
 
-Do not upload Apple passwords, private keys, certificates, or provisioning profiles to a public website. A later signing service must be designed with secure secret storage and a trusted signing host.
+## Current limits
+- The website's local IPA library is separate from the signing workflow. The IPA must be reachable by the GitHub runner through a direct HTTPS link.
+- The signed IPA is downloaded from the completed GitHub Actions run; it is not automatically sent to the PWA or installed on the iPhone.
+- The workflow does not renew certificates or provisioning profiles.
+- iOS does not allow this website to run a reliable always-on background refresh task.
+- Some apps need special entitlements or extra signing steps. This general workflow may not support every IPA. A successful workflow is not proof that the app will install or run on a device.
 
-The IPA is stored only in the current browser on the current device. Clearing Safari website data may remove it. Large files may exceed available browser storage.
+Never add Apple ID passwords, P12 files, private keys, or provisioning profiles to the repository or website. Store signing values only as private GitHub Actions secrets.
