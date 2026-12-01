@@ -1,0 +1,65 @@
+name: Sign IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      ipa_url:
+        description: "Direct HTTPS download URL for the IPA"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  sign:
+    runs-on: macos-14
+    timeout-minutes: 30
+    steps:
+      - name: Check out signing scripts
+        uses: actions/checkout@v4
+
+      - name: Validate signing secrets
+        env:
+          CERTIFICATE_P12_BASE64: ${{ secrets.CERTIFICATE_P12_BASE64 }}
+          CERTIFICATE_PASSWORD: ${{ secrets.CERTIFICATE_PASSWORD }}
+          PROVISIONING_PROFILE_BASE64: ${{ secrets.PROVISIONING_PROFILE_BASE64 }}
+        run: |
+          set -euo pipefail
+          test -n "$CERTIFICATE_P12_BASE64" || { echo "::error::Missing CERTIFICATE_P12_BASE64 secret"; exit 1; }
+          test -n "$CERTIFICATE_PASSWORD" || { echo "::error::Missing CERTIFICATE_PASSWORD secret"; exit 1; }
+          test -n "$PROVISIONING_PROFILE_BASE64" || { echo "::error::Missing PROVISIONING_PROFILE_BASE64 secret"; exit 1; }
+
+      - name: Download IPA
+        env:
+          IPA_URL: ${{ inputs.ipa_url }}
+        run: |
+          set -euo pipefail
+          python3 - "$IPA_URL" <<'PY'
+          import sys
+          from urllib.parse import urlparse
+          u = urlparse(sys.argv[1])
+          if u.scheme != "https" or not u.netloc or u.username or u.password:
+              raise SystemExit("IPA URL must be a valid HTTPS URL without embedded credentials.")
+          PY
+          curl --fail --location --silent --show-error --proto '=https' --tlsv1.2 "$IPA_URL" -o input.ipa
+          file input.ipa
+          test "$(head -c 2 input.ipa)" = "PK" || { echo "::error::The URL did not return a ZIP-based IPA file"; exit 1; }
+
+      - name: Sign IPA
+        env:
+          CERTIFICATE_P12_BASE64: ${{ secrets.CERTIFICATE_P12_BASE64 }}
+          CERTIFICATE_PASSWORD: ${{ secrets.CERTIFICATE_PASSWORD }}
+          PROVISIONING_PROFILE_BASE64: ${{ secrets.PROVISIONING_PROFILE_BASE64 }}
+        run: |
+          set -euo pipefail
+          chmod +x scripts/sign-ipa.sh
+          scripts/sign-ipa.sh input.ipa signed.ipa
+
+      - name: Upload signed IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: signed-ipa
+          path: signed.ipa
+          if-no-files-found: error
+          retention-days: 3
