@@ -33,7 +33,10 @@
       <p class="eyebrow">SIGNING STATUS</p>
       <h2>Signing is not connected yet</h2>
       <p class="muted">This website can store your IPA, but it cannot sign it by itself. Signing needs a valid Apple certificate, private key, and provisioning profile, plus a secure signing service.</p>
-      <div class="status-row"><span class="dot"></span><span>Signing service: not configured</span></div>
+      <div class="status-row"><span class="dot"></span><span>Signing runs securely on a GitHub macOS runner</span></div>
+      <p class="muted">To sign an IPA, add the three required GitHub Actions secrets, then run the “Sign IPA” workflow with a direct HTTPS IPA link.</p>
+      <a class="upload" href="https://github.com/forgefyx-boop/ytkace-signer/actions/workflows/sign-ipa.yml">Open signing workflow</a>
+      <p><a href="https://github.com/forgefyx-boop/ytkace-signer/blob/main/SIGNING-SETUP.md">Read signing setup guide</a></p>
       <div class="status-row"><span class="dot"></span><span>Automatic background refresh: not available in this web app</span></div>
     </section>
     <footer><p>YTKACE Signer · Private device storage</p><p>Never enter your Apple ID password or upload private signing keys here.</p></footer>
