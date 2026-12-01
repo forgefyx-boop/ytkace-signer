@@ -64,15 +64,15 @@ ENTITLEMENTS="$WORK/entitlements.plist"
 /usr/libexec/PlistBuddy -x -c 'Print :Entitlements' "$PROFILE_PLIST" > "$ENTITLEMENTS"
 
 # Remove old signatures and sign nested code before the main app.
+find "$APP" -type f \( -name '*.dylib' -o -name '*.so' \) -print | while IFS= read -r LIB; do
+  codesign --force --sign "$IDENTITY" "$LIB"
+done
 find "$APP" -depth -type d \( -name '*.framework' -o -name '*.appex' -o -name '*.app' \) -print > "$WORK/nested.txt"
 while IFS= read -r ITEM; do
   [ "$ITEM" = "$APP" ] && continue
   codesign --force --sign "$IDENTITY" --preserve-metadata=identifier,flags "$ITEM" || codesign --force --sign "$IDENTITY" "$ITEM"
 done < "$WORK/nested.txt"
 
-find "$APP" -type f \( -name '*.dylib' -o -name '*.so' \) -print | while IFS= read -r LIB; do
-  codesign --force --sign "$IDENTITY" "$LIB"
-done
 
 codesign --force --sign "$IDENTITY" --entitlements "$ENTITLEMENTS" --generate-entitlement-der "$APP"
 codesign --verify --deep --strict --verbose=2 "$APP"
