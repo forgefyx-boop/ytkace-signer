@@ -9,21 +9,22 @@ KEYCHAIN="$WORK/signing.keychain-db"
 PROFILE="$WORK/profile.mobileprovision"
 P12="$WORK/certificate.p12"
 PROFILE_PLIST="$WORK/profile.plist"
+KEYCHAIN_PASSWORD="$(openssl rand -hex 16)"
 trap 'security delete-keychain "$KEYCHAIN" >/dev/null 2>&1 || true; rm -rf "$WORK"' EXIT
 
 for tool in security codesign ditto plutil /usr/libexec/PlistBuddy; do
   command -v "$tool" >/dev/null 2>&1 || { echo "Required tool not found: $tool"; exit 1; }
 done
 
-printf '%s' "$CERTIFICATE_P12_BASE64" | base64 --decode > "$P12"
+printf '%s' "$CERTIFICATE_P12_BASE64" | base64 -D > "$P12"
 printf '%s' "$PROVISIONING_PROFILE_BASE64" | base64 --decode > "$PROFILE"
 test -s "$P12" && test -s "$PROFILE" || { echo "Signing files are empty."; exit 1; }
 
-security create-keychain -p "$(openssl rand -hex 16)" "$KEYCHAIN"
+security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
 security set-keychain-settings -lut 21600 "$KEYCHAIN"
-security unlock-keychain -p "$(security find-generic-password -s __never_exists__ -w 2>/dev/null || true)" "$KEYCHAIN" 2>/dev/null || true
+security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
 security import "$P12" -k "$KEYCHAIN" -P "$CERTIFICATE_PASSWORD" -T /usr/bin/codesign
-security set-key-partition-list -S apple-tool:,apple: -s -k "$(security show-keychain-info "$KEYCHAIN" 2>&1 | sed -n 's/.*password.*//p')" "$KEYCHAIN" >/dev/null 2>&1 || true
+security set-key-partition-list -S apple-tool:,apple: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
 security list-keychains -d user -s "$KEYCHAIN" "$HOME/Library/Keychains/login.keychain-db"
 
 IDENTITY="$(security find-identity -v -p codesigning "$KEYCHAIN" | awk -F '"' '/[0-9A-F]{40}/ {print $2; exit}')"
