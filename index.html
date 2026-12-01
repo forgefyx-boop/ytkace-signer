@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#10131b">
+  <meta name="description" content="Private IPA library and signing dashboard">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="stylesheet" href="/styles.css">
+  <title>YTKACE Signer</title>
+</head>
+<body>
+  <main class="shell">
+    <header class="top">
+      <div class="mark">YS</div>
+      <div><p class="eyebrow">PERSONAL IPA TOOL</p><h1>YTKACE Signer</h1></div>
+      <span id="online" class="pill">Checking…</span>
+    </header>
+    <section class="hero">
+      <p class="eyebrow">YOUR APP LIBRARY</p>
+      <h2>Keep your IPA close.</h2>
+      <p class="muted">Save an IPA on this device and view its file details, even when offline.</p>
+      <label class="upload" for="ipaFile"><span class="plus">＋</span><strong>Choose IPA file</strong><small>Stored privately in this browser</small></label>
+      <input id="ipaFile" type="file" accept=".ipa,application/octet-stream" hidden>
+      <p id="notice" class="notice" role="status">No file selected.</p>
+    </section>
+    <section class="panel">
+      <div class="section-head"><div><p class="eyebrow">LOCAL STORAGE</p><h2>Saved IPA</h2></div><span id="count" class="count">0 files</span></div>
+      <div id="library" class="library"><p class="empty">Your saved IPA files will appear here.</p></div>
+    </section>
+    <section class="panel signing">
+      <p class="eyebrow">SIGNING STATUS</p>
+      <h2>Signing is not connected yet</h2>
+      <p class="muted">This website can store your IPA, but it cannot sign it by itself. Signing needs a valid Apple certificate, private key, and provisioning profile, plus a secure signing service.</p>
+      <div class="status-row"><span class="dot"></span><span>Signing service: not configured</span></div>
+      <div class="status-row"><span class="dot"></span><span>Automatic background refresh: not available in this web app</span></div>
+    </section>
+    <footer><p>YTKACE Signer · Private device storage</p><p>Never enter your Apple ID password or upload private signing keys here.</p></footer>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
