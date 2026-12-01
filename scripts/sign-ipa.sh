@@ -17,7 +17,7 @@ for tool in security codesign ditto plutil /usr/libexec/PlistBuddy; do
 done
 
 printf '%s' "$CERTIFICATE_P12_BASE64" | base64 -D > "$P12"
-printf '%s' "$PROVISIONING_PROFILE_BASE64" | base64 --decode > "$PROFILE"
+printf '%s' "$PROVISIONING_PROFILE_BASE64" | base64 -D > "$PROFILE"
 test -s "$P12" && test -s "$PROFILE" || { echo "Signing files are empty."; exit 1; }
 
 security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
